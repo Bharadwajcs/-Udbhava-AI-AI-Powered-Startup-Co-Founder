@@ -1,0 +1,620 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Udbhava AI{% endblock %}
+
+{% block head_extra %}
+<style>
+  body { overflow-x: hidden; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+
+  <!-- ── Left Sidebar ──────────────────────────────────────────────────────── -->
+  <aside class="dashboard-sidebar" id="dashSidebar">
+    <div class="sidebar-header">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-cpu-fill text-primary fs-5"></i>
+        <span class="fw-700 text-primary">Udbhava AI</span>
+      </div>
+      <button class="btn btn-sm btn-link p-0 d-lg-none" id="sidebarClose">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav mt-3">
+      <div class="nav-section-label">Workspace</div>
+      <a href="#ideaPanel" class="sidebar-link active" data-panel="ideaPanel">
+        <i class="bi bi-lightbulb-fill"></i> Idea Input
+      </a>
+      <a href="#chatPanel" class="sidebar-link" data-panel="chatPanel">
+        <i class="bi bi-chat-dots-fill"></i> AI Chat
+        <span class="badge bg-primary ms-auto" id="chatBadge" style="display:none">•</span>
+      </a>
+      <a href="#blueprintPanel" class="sidebar-link" data-panel="blueprintPanel">
+        <i class="bi bi-clipboard-data-fill"></i> Blueprint
+      </a>
+
+      <div class="nav-section-label mt-3">Analysis</div>
+      <a href="#marketPanel" class="sidebar-link" data-panel="marketPanel">
+        <i class="bi bi-graph-up-arrow"></i> Market Analysis
+      </a>
+      <a href="#competitorPanel" class="sidebar-link" data-panel="competitorPanel">
+        <i class="bi bi-trophy-fill"></i> Competitors
+      </a>
+      <a href="#swotPanel" class="sidebar-link" data-panel="swotPanel">
+        <i class="bi bi-grid-fill"></i> SWOT
+      </a>
+
+      <div class="nav-section-label mt-3">Strategy</div>
+      <a href="#bmcPanel" class="sidebar-link" data-panel="bmcPanel">
+        <i class="bi bi-grid-3x3-gap-fill"></i> Business Model Canvas
+      </a>
+      <a href="#techPanel" class="sidebar-link" data-panel="techPanel">
+        <i class="bi bi-cpu-fill"></i> Tech Architecture
+      </a>
+      <a href="#roadmapPanel" class="sidebar-link" data-panel="roadmapPanel">
+        <i class="bi bi-calendar-check-fill"></i> Roadmap
+      </a>
+
+      <div class="nav-section-label mt-3">Finance</div>
+      <a href="#budgetPanel" class="sidebar-link" data-panel="budgetPanel">
+        <i class="bi bi-cash-stack"></i> Budget
+      </a>
+      <a href="#pitchPanel" class="sidebar-link" data-panel="pitchPanel">
+        <i class="bi bi-megaphone-fill"></i> Investor Pitch
+      </a>
+
+      <div class="nav-section-label mt-3">Knowledge &amp; Search</div>
+      <a href="#kbPanel" class="sidebar-link" data-panel="kbPanel">
+        <i class="bi bi-database-fill"></i> Knowledge Base
+        <span class="badge bg-success ms-auto" id="kbCountBadge">0</span>
+      </a>
+      <a href="#sourcesPanel" class="sidebar-link" data-panel="sourcesPanel">
+        <i class="bi bi-journals"></i> Sources &amp; References
+      </a>
+      <a href="#webSearchPanel" class="sidebar-link" data-panel="webSearchPanel">
+        <i class="bi bi-globe2"></i> Live Web Search
+      </a>
+
+      <div class="nav-section-label mt-3">History</div>
+      <a href="#historyPanel" class="sidebar-link" data-panel="historyPanel">
+        <i class="bi bi-clock-history"></i> Past Blueprints
+      </a>
+    </nav>
+
+    <!-- Status Footer -->
+    <div class="sidebar-footer mt-auto">
+      <!-- KB Status -->
+      <div class="orchestrate-status mb-2" id="kbStatus">
+        <div class="d-flex align-items-center gap-2">
+          <div class="status-dot" id="kbDot"></div>
+          <small class="text-muted">Knowledge Base</small>
+        </div>
+        <small class="text-muted" id="kbStatusText">Loading…</small>
+      </div>
+      <div class="orchestrate-status" id="orchestrateStatus">
+        <div class="d-flex align-items-center gap-2">
+          <div class="status-dot" id="orchDot"></div>
+          <small class="text-muted">watsonx Orchestrate</small>
+        </div>
+        <small class="text-muted" id="orchStatusText">Checking…</small>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ──────────────────────────────────────────────────────── -->
+  <div class="dashboard-main">
+
+    <!-- Top bar -->
+    <div class="dashboard-topbar">
+      <button class="btn btn-sm btn-link p-0 d-lg-none me-2" id="sidebarToggle">
+        <i class="bi bi-list fs-4"></i>
+      </button>
+      <div class="topbar-title" id="topbarTitle">Idea Input</div>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <span class="badge bg-primary-subtle text-primary" id="sessionBadge" style="display:none"></span>
+        <button class="btn btn-sm btn-outline-secondary theme-toggle" id="themeToggleDash">
+          <i class="bi bi-sun-fill"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Panels ────────────────────────────────────────────────────────── -->
+    <div class="panels-container p-4">
+
+      <!-- ====================================================
+           IDEA INPUT PANEL
+           ==================================================== -->
+      <div class="panel active" id="ideaPanel">
+        <div class="panel-hero mb-4">
+          <h2 class="panel-title">
+            <i class="bi bi-lightbulb-fill text-warning me-2"></i>Describe Your Startup Idea
+          </h2>
+          <p class="text-muted">Be as descriptive as possible. The more detail you provide, the better the blueprint.</p>
+        </div>
+
+        <!-- Idea form -->
+        <div class="card dash-card mb-4">
+          <div class="card-body p-4">
+            <div class="mb-3">
+              <label class="form-label fw-600">Your Startup Idea</label>
+              <textarea id="ideaInput" class="form-control idea-textarea" rows="6"
+                placeholder="e.g. An AI-powered platform that helps small farmers in India get real-time crop disease detection using smartphone photos, connected to local agricultural experts and government subsidy schemes…"></textarea>
+              <div class="d-flex justify-content-between mt-2">
+                <small class="text-muted"><span id="charCount">0</span> characters</small>
+                <small class="text-muted">Minimum 20 characters</small>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-600">Industry (Optional)</label>
+                <select class="form-select" id="industrySelect">
+                  <option value="">Auto-detect</option>
+                  <option>FinTech</option>
+                  <option>HealthTech</option>
+                  <option>EdTech</option>
+                  <option>AgriTech</option>
+                  <option>Climate Tech</option>
+                  <option>AI / ML</option>
+                  <option>SaaS</option>
+                  <option>E-Commerce</option>
+                  <option>Logistics</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-600">Target Market</label>
+                <select class="form-select" id="marketSelect">
+                  <option value="">Auto-detect</option>
+                  <option>B2B</option>
+                  <option>B2C</option>
+                  <option>B2B2C</option>
+                  <option>D2C</option>
+                  <option>Marketplace</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="d-flex gap-3 flex-wrap">
+              <button class="btn btn-primary btn-lg px-5" id="generateBtn">
+                <i class="bi bi-rocket-takeoff me-2"></i>Generate Blueprint
+              </button>
+              <button class="btn btn-outline-secondary" id="clearBtn">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Clear
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Example ideas -->
+        <div class="card dash-card">
+          <div class="card-body p-4">
+            <h6 class="mb-3"><i class="bi bi-stars me-2 text-primary"></i>Example Ideas to Try</h6>
+            <div class="d-flex flex-wrap gap-2">
+              {% set examples = [
+                "AI-powered mental health companion app that provides CBT-based therapy sessions for Gen-Z users",
+                "Blockchain-based supply chain platform for verified organic food products from farm to table",
+                "Voice-first banking app for senior citizens in rural India with local language support",
+                "AI SaaS that automates legal contract review and risk flagging for SMEs",
+                "Carbon credit marketplace connecting industrial companies with reforestation projects",
+              ] %}
+              {% for ex in examples %}
+              <button class="btn btn-sm btn-outline-primary example-btn" data-idea="{{ ex }}">{{ ex[:50] }}…</button>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           LOADING OVERLAY (shown during generation)
+           ==================================================== -->
+      <div class="generation-overlay" id="generationOverlay" style="display:none">
+        <div class="generation-card">
+          <div class="generation-logo">
+            <i class="bi bi-cpu-fill"></i>
+          </div>
+          <h4 class="mb-3">Udbhava AI is thinking…</h4>
+          <div class="agent-progress-list">
+            <div class="agent-step" id="step-ceo">
+              <div class="step-icon"><i class="bi bi-person-badge-fill"></i></div>
+              <div class="step-info">
+                <div class="step-name">CEO Agent</div>
+                <div class="step-desc">Analysing your startup idea…</div>
+              </div>
+              <div class="step-status" id="step-ceo-status"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></div>
+            </div>
+            <div class="agent-step" id="step-market">
+              <div class="step-icon market-icon"><i class="bi bi-graph-up-arrow"></i></div>
+              <div class="step-info">
+                <div class="step-name">Market Research Agent</div>
+                <div class="step-desc">Researching market and competitors…</div>
+              </div>
+              <div class="step-status" id="step-market-status"><i class="bi bi-clock text-muted"></i></div>
+            </div>
+            <div class="agent-step" id="step-tech">
+              <div class="step-icon tech-icon"><i class="bi bi-cpu-fill"></i></div>
+              <div class="step-info">
+                <div class="step-name">Technical Architect Agent</div>
+                <div class="step-desc">Designing system architecture…</div>
+              </div>
+              <div class="step-status" id="step-tech-status"><i class="bi bi-clock text-muted"></i></div>
+            </div>
+            <div class="agent-step" id="step-biz">
+              <div class="step-icon business-icon"><i class="bi bi-briefcase-fill"></i></div>
+              <div class="step-info">
+                <div class="step-name">Business Strategy Agent</div>
+                <div class="step-desc">Building business model canvas…</div>
+              </div>
+              <div class="step-status" id="step-biz-status"><i class="bi bi-clock text-muted"></i></div>
+            </div>
+          </div>
+          <div class="progress mt-4" style="height:4px">
+            <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" id="genProgress" style="width:10%"></div>
+          </div>
+          <p class="text-muted small mt-2" id="genStatusText">Initialising agents via IBM watsonx Orchestrate…</p>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           AI CHAT PANEL
+           ==================================================== -->
+      <div class="panel" id="chatPanel">
+        <div class="panel-hero mb-4">
+          <h2 class="panel-title">
+            <i class="bi bi-chat-dots-fill text-primary me-2"></i>AI Co-Founder Chat
+          </h2>
+          <p class="text-muted">Ask questions, refine your idea, or get strategic advice from Udbhava AI.</p>
+        </div>
+        <div class="card dash-card h-chat">
+          <div class="card-body p-0 d-flex flex-column">
+            <div class="chat-messages" id="chatMessages">
+              <div class="chat-message assistant">
+                <div class="chat-avatar"><i class="bi bi-cpu-fill"></i></div>
+                <div class="chat-bubble">
+                  <p class="mb-0">👋 Hello! I'm Udbhava AI, your startup co-founder. Generate a blueprint first, then ask me to refine any section, answer startup questions, or dive deeper into strategy.</p>
+                  <div class="chat-time">Now</div>
+                </div>
+              </div>
+            </div>
+            <div class="chat-input-area p-3">
+              <div class="input-group">
+                <textarea class="form-control chat-input" id="chatInput" rows="1"
+                  placeholder="Ask about market, technical decisions, funding strategy…"></textarea>
+                <button class="btn btn-primary" id="chatSendBtn">
+                  <i class="bi bi-send-fill"></i>
+                </button>
+              </div>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                <button class="btn btn-sm btn-outline-secondary chat-suggest" data-msg="What's the biggest risk for this startup?">Biggest Risk</button>
+                <button class="btn btn-sm btn-outline-secondary chat-suggest" data-msg="How should I prioritise MVP features?">MVP Priority</button>
+                <button class="btn btn-sm btn-outline-secondary chat-suggest" data-msg="What type of investors should I approach?">Investors</button>
+                <button class="btn btn-sm btn-outline-secondary chat-suggest" data-msg="Give me a 90-day action plan">90-Day Plan</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           BLUEPRINT OVERVIEW PANEL
+           ==================================================== -->
+      <div class="panel" id="blueprintPanel">
+        <div class="panel-hero mb-4 d-flex align-items-start justify-content-between flex-wrap gap-3">
+          <div>
+            <h2 class="panel-title">
+              <i class="bi bi-clipboard-data-fill text-success me-2"></i>Startup Blueprint
+            </h2>
+            <p class="text-muted mb-0">Your complete AI-generated startup document</p>
+          </div>
+          <div class="d-flex gap-2" id="exportButtons" style="display:none!important">
+            <button class="btn btn-sm btn-outline-success" id="exportMdBtn">
+              <i class="bi bi-markdown me-1"></i>Markdown
+            </button>
+            <button class="btn btn-sm btn-outline-danger" id="exportPdfBtn">
+              <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Score Cards -->
+        <div class="row g-3 mb-4" id="scoreCards">
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="score-card overall-card">
+              <div class="score-label">Overall</div>
+              <div class="score-value" id="scoreOverall">—</div>
+              <div class="score-sub">/ 10</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="score-card">
+              <div class="score-label">Innovation</div>
+              <div class="score-value text-primary" id="scoreInnovation">—</div>
+              <div class="score-sub">/ 10</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="score-card">
+              <div class="score-label">Business</div>
+              <div class="score-value text-success" id="scoreBusiness">—</div>
+              <div class="score-sub">/ 10</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="score-card">
+              <div class="score-label">Technical</div>
+              <div class="score-value text-info" id="scoreTech">—</div>
+              <div class="score-sub">/ 10</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="score-card">
+              <div class="score-label">Market</div>
+              <div class="score-value text-warning" id="scoreMarket">—</div>
+              <div class="score-sub">/ 10</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="score-card">
+              <div class="score-label">Scalability</div>
+              <div class="score-value text-danger" id="scoreScalability">—</div>
+              <div class="score-sub">/ 10</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Blueprint sections -->
+        <div id="blueprintContent">
+          <div class="empty-state">
+            <i class="bi bi-clipboard-x fs-1 text-muted"></i>
+            <p class="mt-3 text-muted">No blueprint generated yet. Go to <strong>Idea Input</strong> to get started.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           MARKET ANALYSIS PANEL
+           ==================================================== -->
+      <div class="panel" id="marketPanel">
+        <div class="panel-hero mb-4">
+          <h2 class="panel-title"><i class="bi bi-graph-up-arrow text-success me-2"></i>Market Analysis</h2>
+        </div>
+        <div id="marketContent">
+          <div class="empty-state"><i class="bi bi-bar-chart fs-1 text-muted"></i><p class="mt-3 text-muted">Generate a blueprint to view market analysis.</p></div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           COMPETITOR PANEL
+           ==================================================== -->
+      <div class="panel" id="competitorPanel">
+        <div class="panel-hero mb-4">
+          <h2 class="panel-title"><i class="bi bi-trophy-fill text-warning me-2"></i>Competitor Analysis</h2>
+        </div>
+        <div id="competitorContent">
+          <div class="empty-state"><i class="bi bi-trophy fs-1 text-muted"></i><p class="mt-3 text-muted">Generate a blueprint to view competitor analysis.</p></div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           SWOT PANEL
+           ==================================================== -->
+      <div class="panel" id="swotPanel">
+        <div class="panel-hero mb-4">
+          <h2 class="panel-title"><i class="bi bi-grid-fill text-info me-2"></i>SWOT Analysis</h2>
+        </div>
+        <div id="swotContent">
+          <div class="empty-state"><i class="bi bi-grid fs-1 text-muted"></i><p class="mt-3 text-muted">Generate a blueprint to view SWOT analysis.</p></div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           BUSINESS MODEL CANVAS PANEL
+           ==================================================== -->
+      <div class="panel" id="bmcPanel">
+        <div class="panel-hero mb-4">
+          <h2 class="panel-title"><i class="bi bi-grid-3x3-gap-fill text-primary me-2"></i>Business Model Canvas</h2>
+        </div>
+        <div id="bmcContent">
+          <div class="empty-state"><i class="bi bi-grid-3x3-gap fs-1 text-muted"></i><p class="mt-3 text-muted">Generate a blueprint to view the Business Model Canvas.</p></div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           TECH ARCHITECTURE PANEL
+           ==================================================== -->
+      <div class="panel" id="techPanel">
+        <div class="panel-hero mb-4">
+          <h2 class="panel-title"><i class="bi bi-cpu-fill text-info me-2"></i>Technical Architecture</h2>
+        </div>
+        <div id="techContent">
+          <div class="empty-state"><i class="bi bi-cpu fs-1 text-muted"></i><p class="mt-3 text-muted">Generate a blueprint to view the technical architecture.</p></div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           ROADMAP PANEL
+           ==================================================== -->
+      <div class="panel" id="roadmapPanel">
+        <div class="panel-hero mb-4">
+          <h2 class="panel-title"><i class="bi bi-calendar-check-fill text-success me-2"></i>Development Roadmap</h2>
+        </div>
+        <div id="roadmapContent">
+          <div class="empty-state"><i class="bi bi-calendar fs-1 text-muted"></i><p class="mt-3 text-muted">Generate a blueprint to view the development roadmap.</p></div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           BUDGET PANEL
+           ==================================================== -->
+      <div class="panel" id="budgetPanel">
+        <div class="panel-hero mb-4">
+          <h2 class="panel-title"><i class="bi bi-cash-stack text-success me-2"></i>Budget &amp; Financials</h2>
+        </div>
+        <div id="budgetContent">
+          <div class="empty-state"><i class="bi bi-currency-dollar fs-1 text-muted"></i><p class="mt-3 text-muted">Generate a blueprint to view budget estimates.</p></div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           INVESTOR PITCH PANEL
+           ==================================================== -->
+      <div class="panel" id="pitchPanel">
+        <div class="panel-hero mb-4">
+          <h2 class="panel-title"><i class="bi bi-megaphone-fill text-danger me-2"></i>Investor Pitch</h2>
+        </div>
+        <div id="pitchContent">
+          <div class="empty-state"><i class="bi bi-megaphone fs-1 text-muted"></i><p class="mt-3 text-muted">Generate a blueprint to view the investor pitch.</p></div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           HISTORY PANEL
+           ==================================================== -->
+      <div class="panel" id="historyPanel">
+        <div class="panel-hero mb-4">
+          <h2 class="panel-title"><i class="bi bi-clock-history text-secondary me-2"></i>Blueprint History</h2>
+          <p class="text-muted">Your previously generated startup blueprints (stored in session memory)</p>
+        </div>
+        <div id="historyContent">
+          <div class="text-center py-4">
+            <div class="spinner-border text-primary" role="status"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           KNOWLEDGE BASE PANEL
+           ==================================================== -->
+      <div class="panel" id="kbPanel">
+        <div class="panel-hero mb-4 d-flex align-items-start justify-content-between flex-wrap gap-3">
+          <div>
+            <h2 class="panel-title"><i class="bi bi-database-fill text-success me-2"></i>Knowledge Base</h2>
+            <p class="text-muted mb-0">Manage the RAG knowledge base. Documents are automatically retrieved before every AI generation.</p>
+          </div>
+          <button class="btn btn-sm btn-outline-success" id="seedKbBtn">
+            <i class="bi bi-arrow-repeat me-1"></i>Re-seed Built-in Docs
+          </button>
+        </div>
+
+        <!-- Add Document Form -->
+        <div class="card dash-card mb-4">
+          <div class="card-body p-4">
+            <h6 class="fw-700 mb-3"><i class="bi bi-plus-circle me-2 text-primary"></i>Add Document to Knowledge Base</h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-600 small">Source Name</label>
+                <input type="text" class="form-control form-control-sm" id="kbSource" placeholder="e.g. Startup India Policy 2024">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-600 small">Category</label>
+                <select class="form-select form-select-sm" id="kbCategory">
+                  <option value="general">General</option>
+                  <option value="market">Market Research</option>
+                  <option value="technical">Technical</option>
+                  <option value="methodology">Methodology</option>
+                  <option value="funding">Funding</option>
+                  <option value="policy">Policy</option>
+                  <option value="strategy">Strategy</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-600 small">Document Text</label>
+                <textarea class="form-control form-control-sm" id="kbText" rows="5"
+                  placeholder="Paste document text here, or upload a file below…"></textarea>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-600 small">Or Upload File (PDF, DOCX, TXT)</label>
+                <input type="file" class="form-control form-control-sm" id="kbFile" accept=".pdf,.docx,.txt,.md">
+              </div>
+              <div class="col-md-6 d-flex align-items-end">
+                <button class="btn btn-sm btn-primary w-100" id="kbAddBtn">
+                  <i class="bi bi-upload me-1"></i>Add to Knowledge Base
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Document List -->
+        <div class="card dash-card">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <h6 class="fw-700 mb-0"><i class="bi bi-list-ul me-2 text-primary"></i>Documents in Knowledge Base</h6>
+              <span class="badge bg-primary" id="kbTotalBadge">0 docs</span>
+            </div>
+            <div id="kbDocList">
+              <div class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           SOURCES & REFERENCES PANEL
+           ==================================================== -->
+      <div class="panel" id="sourcesPanel">
+        <div class="panel-hero mb-4">
+          <h2 class="panel-title"><i class="bi bi-journals text-primary me-2"></i>Sources &amp; References</h2>
+          <p class="text-muted">All knowledge base and web sources used to generate the current blueprint. Every recommendation is traceable.</p>
+        </div>
+        <div id="sourcesContent">
+          <div class="empty-state"><i class="bi bi-journals fs-1 text-muted"></i><p class="text-muted mt-3">Generate a blueprint to view source citations.</p></div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           LIVE WEB SEARCH PANEL
+           ==================================================== -->
+      <div class="panel" id="webSearchPanel">
+        <div class="panel-hero mb-4">
+          <h2 class="panel-title"><i class="bi bi-globe2 text-info me-2"></i>Live Web Search</h2>
+          <p class="text-muted">Search the web for real-time market data, competitor info, and startup intelligence. Results are used by agents during blueprint generation.</p>
+        </div>
+
+        <div class="card dash-card mb-4">
+          <div class="card-body p-4">
+            <div class="input-group">
+              <input type="text" class="form-control" id="webSearchInput"
+                placeholder="e.g. AI AgriTech startup competitors India 2024">
+              <button class="btn btn-primary" id="webSearchBtn">
+                <i class="bi bi-search me-1"></i>Search
+              </button>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <button class="btn btn-sm btn-outline-secondary wsug" data-q="top AI startups India 2024 funding">AI Startups India</button>
+              <button class="btn btn-sm btn-outline-secondary wsug" data-q="Startup India government schemes grants 2024">Govt Grants</button>
+              <button class="btn btn-sm btn-outline-secondary wsug" data-q="SaaS pricing benchmark 2024">SaaS Pricing</button>
+              <button class="btn btn-sm btn-outline-secondary wsug" data-q="Y Combinator application tips 2024">YC Tips</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="webSearchResults">
+          <div class="empty-state"><i class="bi bi-globe fs-1 text-muted"></i><p class="text-muted mt-3">Enter a query to search the web.</p></div>
+        </div>
+      </div>
+
+    </div><!-- /panels-container -->
+  </div><!-- /dashboard-main -->
+</div><!-- /dashboard-wrapper -->
+
+<!-- Toast container -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="appToast" class="toast" role="alert">
+    <div class="toast-header">
+      <i class="bi bi-cpu-fill me-2 text-primary"></i>
+      <strong class="me-auto">Udbhava AI</strong>
+      <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+    </div>
+    <div class="toast-body" id="toastMessage"></div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
